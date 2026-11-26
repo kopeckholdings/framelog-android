@@ -1,0 +1,6 @@
+{
+  "name": "FrameLog",
+  "description": "Track watched movies, TV show episodes, and upcoming releases with live public API artwork.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
