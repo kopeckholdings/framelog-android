@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 
-export type NavTab = 'overview' | 'movies' | 'tv' | 'watchlist';
+export type NavTab = 'overview' | 'movies' | 'tv' | 'watchlist' | 'stats';
 
 interface TopBarProps {
   activeTab: NavTab;
@@ -13,6 +13,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'movies', label: 'Movies' },
   { id: 'tv', label: 'TV Shows' },
   { id: 'watchlist', label: 'Watchlist' },
+  { id: 'stats', label: 'Statistics' },
 ];
 
 export function TopBar({

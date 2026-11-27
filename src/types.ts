@@ -25,6 +25,7 @@ export interface EpisodeItem {
   overview: string;
   stillUrl: string | null;
   watched: boolean;
+  watchedAt?: string | null;
 }
 
 export interface TvShowItem {

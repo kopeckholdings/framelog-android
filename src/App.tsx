@@ -4,6 +4,7 @@ import { MoviesView } from './components/MoviesView.tsx';
 import { OverviewView } from './components/OverviewView.tsx';
 import { SearchAddModal } from './components/SearchAddModal.tsx';
 import { ShowDetailDrawer } from './components/ShowDetailDrawer.tsx';
+import { StatisticsView } from './components/StatisticsView.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import type { NavTab } from './components/TopBar.tsx';
 import { TvShowsView } from './components/TvShowsView.tsx';
@@ -328,6 +329,7 @@ export default function App() {
   };
 
   const handleToggleEpisode = (showId: string, episodeId: number) => {
+    const now = new Date().toISOString();
     setLibrary((prev) => ({
       ...prev,
       tvShows: prev.tvShows.map((show) =>
@@ -335,7 +337,13 @@ export default function App() {
           ? {
               ...show,
               episodes: show.episodes.map((ep) =>
-                ep.id === episodeId ? { ...ep, watched: !ep.watched } : ep,
+                ep.id === episodeId
+                  ? {
+                      ...ep,
+                      watched: !ep.watched,
+                      watchedAt: !ep.watched ? now : null,
+                    }
+                  : ep,
               ),
             }
           : show,
@@ -348,6 +356,7 @@ export default function App() {
     season: number,
     watched: boolean,
   ) => {
+    const now = new Date().toISOString();
     setLibrary((prev) => ({
       ...prev,
       tvShows: prev.tvShows.map((show) =>
@@ -355,7 +364,9 @@ export default function App() {
           ? {
               ...show,
               episodes: show.episodes.map((ep) =>
-                ep.season === season ? { ...ep, watched } : ep,
+                ep.season === season
+                  ? { ...ep, watched, watchedAt: watched ? now : null }
+                  : ep,
               ),
             }
           : show,
@@ -364,13 +375,18 @@ export default function App() {
   };
 
   const handleMarkAllWatched = (showId: string, watched: boolean) => {
+    const now = new Date().toISOString();
     setLibrary((prev) => ({
       ...prev,
       tvShows: prev.tvShows.map((show) =>
         show.id === showId
           ? {
               ...show,
-              episodes: show.episodes.map((ep) => ({ ...ep, watched })),
+              episodes: show.episodes.map((ep) => ({
+                ...ep,
+                watched,
+                watchedAt: watched ? now : null,
+              })),
             }
           : show,
       ),
@@ -384,13 +400,17 @@ export default function App() {
       ...prev,
       tvShows: prev.tvShows.map((existing) => {
         if (existing.id !== showId) return existing;
-        const watchedMap = new Map(
-          existing.episodes.map((e) => [e.id, e.watched]),
+        const existingMap = new Map(
+          existing.episodes.map((e) => [e.id, e]),
         );
-        const mergedEpisodes = fresh.episodes.map((ep) => ({
-          ...ep,
-          watched: watchedMap.get(ep.id) ?? false,
-        }));
+        const mergedEpisodes = fresh.episodes.map((ep) => {
+          const prevEp = existingMap.get(ep.id);
+          return {
+            ...ep,
+            watched: prevEp?.watched ?? false,
+            watchedAt: prevEp?.watchedAt ?? null,
+          };
+        });
         return {
           ...existing,
           status: fresh.status,
@@ -580,6 +600,14 @@ export default function App() {
             onRemoveWatchlistItem={handleRemoveWatchlistItem}
             onAddDiscoveredToWatchlist={handleAddDiscoveredToWatchlist}
             onOpenAddModal={() => openAddModal('all')}
+          />
+        )}
+
+        {activeTab === 'stats' && (
+          <StatisticsView
+            movies={library.movies}
+            tvShows={library.tvShows}
+            onNavigate={setActiveTab}
           />
         )}
       </main>
