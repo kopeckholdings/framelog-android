@@ -79,12 +79,23 @@ NODE_ENV=production npm start
    - **iPhone (Safari)**: Open the URL, tap the **Share** icon, and select **Add to Home Screen**.
    - **Android (Chrome)**: Open the URL, tap the **⋮** menu, and select **Add to home screen** (or **Install app**).
 
-### Option 2: Native Mobile Wrapper (Capacitor)
+### Option 2: Native Android App (Capacitor — Standalone APK)
 
-If you want a packaged `.apk` or iOS Xcode project:
+FrameLog is pre-configured with **Capacitor** (`capacitor.config.ts`) and a standalone on-device API layer (`src/utils/mediaApi.ts`) using `CapacitorHttp`. When running inside the Android app, it calls TVMaze and IMDb directly from your phone—no external backend server is required.
 
-1. Host the Express backend (`server.ts`) on a public HTTPS URL.
-2. Wrap the built `dist/` web bundle with [Capacitor](https://capacitorjs.com/) and point API requests to your hosted backend URL.
+1. **Export/download the project** to a computer with [Android Studio](https://developer.android.com/studio) installed.
+2. **Install dependencies and sync the Android project**:
+   ```bash
+   npm install
+   npm run android:sync
+   ```
+   *(If the `android/` directory is not present yet, run `npx cap add android` once before `npm run android:sync`.)*
+3. **Open in Android Studio and build/install**:
+   ```bash
+   npm run android:open
+   ```
+   - Connect your Android phone via USB (with **USB Debugging** enabled in Developer Options) and click **Run ▶** in Android Studio, **or**
+   - Choose **Build → Build Bundle(s) / APK(s) → Build APK(s)** to generate a sideloadable `.apk` file (or **Generate Signed App Bundle / APK** for Play Store distribution).
 
 ## Scripts
 
@@ -92,3 +103,5 @@ If you want a packaged `.apk` or iOS Xcode project:
 - `npm run build` — Compiles the frontend into `dist/` (`vite build`)
 - `npm start` — Runs the server (`node server.ts`; set `NODE_ENV=production` to serve `dist/`)
 - `npm run lint` — Type-checks the project (`tsc --noEmit`)
+- `npm run android:sync` — Builds `dist/` and syncs assets/plugins into `android/`
+- `npm run android:open` — Opens the `android/` project in Android Studio

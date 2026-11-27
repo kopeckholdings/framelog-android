@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FrameLog</string>
+    <string name="title_activity_main">FrameLog</string>
+    <string name="package_name">com.framelog.app</string>
+    <string name="custom_url_scheme">com.framelog.app</string>
+</resources>

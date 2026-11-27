@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { DiscoverUpcomingItem, WatchlistItem } from '../types.ts';
+import { fetchDiscoverUpcoming } from '../utils/mediaApi.ts';
 import { formatReleaseLabel } from '../utils/storage.ts';
 import { PosterImage } from './PosterImage.tsx';
 
@@ -48,10 +49,8 @@ export function WatchlistView({
     setIsLoadingDiscover(true);
     setDiscoverError(null);
     try {
-      const res = await fetch('/api/discover/upcoming');
-      if (!res.ok) throw new Error('Failed to load');
-      const data = (await res.json()) as { items?: DiscoverUpcomingItem[] };
-      setDiscoverItems(Array.isArray(data.items) ? data.items : []);
+      const items = await fetchDiscoverUpcoming();
+      setDiscoverItems(items);
     } catch {
       setDiscoverError('Unable to load upcoming releases from public feeds.');
     } finally {

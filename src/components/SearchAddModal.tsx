@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import type { MediaType, SearchResult } from '../types.ts';
+import { searchMedia } from '../utils/mediaApi.ts';
 import { PosterImage } from './PosterImage.tsx';
 
 interface SearchAddModalProps {
@@ -102,13 +103,8 @@ export function SearchAddModal({
       setIsSearching(true);
       setSearchError(null);
       try {
-        const res = await fetch(
-          `/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(typeFilter)}`,
-          { signal: controller.signal },
-        );
-        if (!res.ok) throw new Error('Search failed');
-        const data = (await res.json()) as { results?: SearchResult[] };
-        setResults(Array.isArray(data.results) ? data.results : []);
+        const hits = await searchMedia(trimmed, typeFilter, controller.signal);
+        setResults(hits);
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setSearchError('Could not reach the public media catalog.');

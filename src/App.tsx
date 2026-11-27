@@ -10,7 +10,6 @@ import { TvShowsView } from './components/TvShowsView.tsx';
 import { WatchlistView } from './components/WatchlistView.tsx';
 import type {
   DiscoverUpcomingItem,
-  EpisodeItem,
   LibraryState,
   MediaType,
   MovieItem,
@@ -18,19 +17,12 @@ import type {
   TvShowItem,
   WatchlistItem,
 } from './types.ts';
+import {
+  fetchStarterLibrary,
+  fetchTvShowDetails,
+  type ApiTvShowPayload,
+} from './utils/mediaApi.ts';
 import { loadLibraryState, saveLibraryState } from './utils/storage.ts';
-
-interface ApiTvShowPayload {
-  tvmazeId: number;
-  title: string;
-  year: number | null;
-  posterUrl: string | null;
-  network: string;
-  status: string;
-  genres: string[];
-  overview: string;
-  episodes: EpisodeItem[];
-}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
@@ -70,8 +62,7 @@ export default function App() {
 
     let cancelled = false;
     setIsLoadingStarter(true);
-    fetch('/api/starter')
-      .then((res) => (res.ok ? res.json() : null))
+    fetchStarterLibrary()
       .then((data: LibraryState | null) => {
         if (cancelled || !data) return;
         const normalized: LibraryState = {
@@ -160,11 +151,7 @@ export default function App() {
 
     let showData: ApiTvShowPayload | null = null;
     if (item.tvmazeId) {
-      const res = await fetch(`/api/tv/${item.tvmazeId}`);
-      if (res.ok) {
-        const json = (await res.json()) as { show?: ApiTvShowPayload };
-        showData = json.show ?? null;
-      }
+      showData = await fetchTvShowDetails(item.tvmazeId);
     }
 
     const newShow: TvShowItem = {
@@ -391,12 +378,8 @@ export default function App() {
   };
 
   const handleRefreshEpisodes = async (showId: string, tvmazeId: number) => {
-    const res = await fetch(`/api/tv/${tvmazeId}`);
-    if (!res.ok) return;
-    const json = (await res.json()) as { show?: ApiTvShowPayload };
-    if (!json.show) return;
-
-    const fresh = json.show;
+    const fresh = await fetchTvShowDetails(tvmazeId);
+    if (!fresh) return;
     setLibrary((prev) => ({
       ...prev,
       tvShows: prev.tvShows.map((existing) => {
@@ -547,7 +530,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9]">
+    <div className="min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9] pb-[env(safe-area-inset-bottom)]">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
