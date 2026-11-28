@@ -4,36 +4,42 @@ FrameLog is a full-stack movie, TV episode, and upcoming release tracker built w
 
 ## App Overview & Views
 
-- **Overview Dashboard**: Displays summary counts for movies watched, episodes checked off, active TV series, and upcoming watchlist items, alongside a **Continue Watching** queue (with 1-click next-episode check-offs), recent movies, and nearest upcoming releases.
+- **Overview Dashboard**: Displays summary counts for movies watched, episodes checked off, active TV series, and upcoming watchlist items, alongside a **Continue Watching** queue (with 1-click next-episode check-offs), recent movies, nearest upcoming releases, and an in-app release alert banner when watchlisted titles release.
 - **Movies**: Search and log films, filter by `All`, `Watched`, or `Unwatched`, sort by recent additions, title, or release year, toggle watched status in one click, and assign 1–5 star ratings.
-- **TV Shows & Episode Tracker**: Add any TV series to load its complete season and episode checklist. Open a show's episode drawer to switch between seasons, check off individual episodes or entire seasons, add custom episodes, or sync newly aired episodes from TVMaze.
-- **Upcoming Watchlist & Discover**: Track upcoming movies and TV premieres with editable release dates and live countdowns (`In X days`, `Releases today`, `Out now`), browse live upcoming releases in the **Discover Upcoming Releases** feed, and move released items straight into your Movies or TV Shows library.
+- **TV Shows & Episode Tracker**: Add any TV series to load its complete season and episode checklist. Open a show's episode drawer to switch between seasons, check off individual episodes or entire seasons, add custom episodes, or sync newly aired episodes from TVMaze. Checked-off episodes record watch timestamps for monthly tracking.
+- **Upcoming Watchlist, Release Alerts & Discover**: Track upcoming movies and TV premieres with editable release dates and live countdowns (`In X days`, `Releases today`, `Out now`), browse live upcoming releases in the **Discover Upcoming Releases** feed, and move released items straight into your Movies or TV Shows library. Items released on or before today trigger an in-app alert banner, a count indicator on the **Watchlist** tab, a **Released** filter, and card highlights—controlled by a persistent **Release Alerts: On / Off** switch.
+- **Statistics**: Interactive **Recharts** analytics view summarizing watched movies and TV episodes **By Genre** or **By Month**, with **All / Movies / Episodes** filtering, estimated watch time, top genre, average movie rating, a stacked bar chart, a distribution donut chart, and a breakdown table.
 - **Add Title Modal (Live Search + Custom Entry)**: Search across TVMaze and IMDb public catalogs simultaneously or enter custom movies, series, and upcoming releases manually.
-- **Local Persistence & Backups**: All library state is saved automatically in your browser's `localStorage`, with JSON **Export Backup** and **Import Backup** controls in the footer.
+- **Local Persistence & Backups**: Library state and alert preferences are saved automatically in your browser's `localStorage`, with JSON **Export Backup** and **Import Backup** controls in the footer.
 
 ## Public Data Sources & Image Proxy
 
 - **TVMaze API (`api.tvmaze.com`)**: Powers TV show search, network/status metadata, season/episode lists, episode airdate/runtime details, and upcoming streaming TV schedules.
 - **IMDb Public Suggestion Feed (`v3.sg.media-imdb.com`)**: Powers feature film search, cast metadata, and upcoming film artwork.
-- **Poster Proxy (`/api/poster`)**: Streams artwork through the Express server from an explicit HTTPS host allowlist (`static.tvmaze.com`, `m.media-amazon.com`, `ia.media-imdb.com`) so images render reliably without third-party referrer or CORS issues, with styled SVG fallbacks if an image is unavailable.
+- **Poster Proxy (`/api/poster`)**: Streams artwork through the Express server from an explicit HTTPS host allowlist (`static.tvmaze.com`, `m.media-amazon.com`, `ia.media-imdb.com`) so images render reliably without third-party referrer or CORS issues, with styled SVG fallbacks if an image is unavailable. On native Android via Capacitor, requests run directly on-device via `CapacitorHttp`.
 
 ## Tech Stack
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Lucide icons, Vite
+- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Recharts, Lucide icons, Vite
 - **Backend**: Express (`server.ts`), Node.js, `tsx` (dev middleware)
+- **Mobile**: Capacitor (`@capacitor/core`, `@capacitor/android`, `CapacitorHttp`)
 
 ## Project Structure
 
 - `server.ts` — Express server providing `/api/*` endpoints, poster proxy, and Vite dev middleware (or static `dist/` serving in production)
-- `src/App.tsx` — Root application state, `localStorage` persistence, and JSON backup import/export
+- `capacitor.config.ts` — Capacitor configuration for the Android wrapper (`com.framelog.app`)
+- `android/` — Generated Android Studio project synced with `dist/`
+- `src/App.tsx` — Root application state, `localStorage` persistence, alert preferences, and JSON backup import/export
 - `src/types.ts` — Shared TypeScript interfaces for movies, TV shows, episodes, watchlist items, and search results
-- `src/utils/storage.ts` — Storage helpers, episode progress calculations, and release countdown formatting
-- `src/components/TopBar.tsx` — Top navigation bar and `+ Add Title` trigger
-- `src/components/OverviewView.tsx` — Summary metrics, Continue Watching queue, recent movies, and upcoming highlights
+- `src/utils/mediaApi.ts` — Unified API client using Express `/api/*` on web and standalone `CapacitorHttp` on native Android
+- `src/utils/storage.ts` — `localStorage` helpers, alert preference persistence, episode progress calculations, and release countdown formatting
+- `src/components/TopBar.tsx` — Top navigation bar, Watchlist release count indicator, and `+ Add Title` trigger
+- `src/components/OverviewView.tsx` — Summary metrics, release alert banner, Continue Watching queue, recent movies, and upcoming highlights
 - `src/components/MoviesView.tsx` — Filterable movie library with star ratings and watched toggles
 - `src/components/TvShowsView.tsx` — Series progress cards with next-episode quick check-offs
 - `src/components/ShowDetailDrawer.tsx` — Season tabs and episode-by-episode checklist drawer
-- `src/components/WatchlistView.tsx` — Upcoming release countdowns and live Discover feed
+- `src/components/WatchlistView.tsx` — Upcoming release countdowns, release alert toggle and highlights, and live Discover feed
+- `src/components/StatisticsView.tsx` — Recharts bar/donut charts and tabular breakdown by genre or month
 - `src/components/SearchAddModal.tsx` — Live public catalog search and manual title entry modal
 - `src/components/PosterImage.tsx` — Resilient poster component with fallback artwork
 

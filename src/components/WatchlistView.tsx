@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Bell,
+  BellOff,
+  BellRing,
   Calendar,
   Check,
   Loader2,
@@ -16,6 +19,8 @@ import { PosterImage } from './PosterImage.tsx';
 interface WatchlistViewProps {
   watchlist: WatchlistItem[];
   watchlistExternalIds: Set<string>;
+  releaseAlertsEnabled: boolean;
+  onToggleReleaseAlerts: (enabled: boolean) => void;
   onUpdateReleaseDate: (id: string, releaseDate: string) => void;
   onMoveToLibrary: (item: WatchlistItem) => Promise<void>;
   onRemoveWatchlistItem: (id: string) => void;
@@ -23,11 +28,13 @@ interface WatchlistViewProps {
   onOpenAddModal: () => void;
 }
 
-type WatchlistFilter = 'all' | 'movie' | 'tv' | 'soon';
+type WatchlistFilter = 'all' | 'released' | 'movie' | 'tv' | 'soon';
 
 export function WatchlistView({
   watchlist,
   watchlistExternalIds,
+  releaseAlertsEnabled,
+  onToggleReleaseAlerts,
   onUpdateReleaseDate,
   onMoveToLibrary,
   onRemoveWatchlistItem,
@@ -62,9 +69,18 @@ export function WatchlistView({
     loadDiscover();
   }, []);
 
+  const releasedItems = useMemo(
+    () =>
+      watchlist.filter((item) => formatReleaseLabel(item.releaseDate).isReleased),
+    [watchlist],
+  );
+
   const filteredWatchlist = useMemo(() => {
     return [...watchlist]
       .filter((item) => {
+        if (filter === 'released') {
+          return formatReleaseLabel(item.releaseDate).isReleased;
+        }
         if (filter === 'movie' && item.mediaType !== 'movie') return false;
         if (filter === 'tv' && item.mediaType !== 'tv') return false;
         if (filter === 'soon') {
@@ -99,24 +115,83 @@ export function WatchlistView({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-400 text-[#0C0E13] rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 min-h-[40px] self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Add Upcoming Release</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={releaseAlertsEnabled}
+              onClick={() => onToggleReleaseAlerts(!releaseAlertsEnabled)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                releaseAlertsEnabled
+                  ? 'bg-[#17211E] border-emerald-500/40 text-emerald-300 hover:bg-[#1B2925]'
+                  : 'bg-[#131720] border-[#232938] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1A202C]'
+              }`}
+            >
+              {releaseAlertsEnabled ? (
+                <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <BellOff className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>
+                Release Alerts: {releaseAlertsEnabled ? 'On' : 'Off'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenAddModal}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-400 text-[#0C0E13] rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Add Upcoming Release</span>
+            </button>
+          </div>
         </div>
 
+        {releaseAlertsEnabled && releasedItems.length > 0 && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-3">
+              <BellRing
+                className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-sm font-semibold text-[#F8FAFC]">
+                  {releasedItems.length === 1
+                    ? `${releasedItems[0].title} is released and ready to watch.`
+                    : `${releasedItems.length} watchlisted titles are released and ready to watch.`}
+                </p>
+                <p className="text-xs text-[#CBD5E1] mt-0.5">
+                  Move released titles into your library to start logging or
+                  checking off episodes.
+                </p>
+              </div>
+            </div>
+            {filter !== 'released' && (
+              <button
+                type="button"
+                onClick={() => setFilter('released')}
+                className="px-3 py-1.5 text-xs font-semibold bg-emerald-500 text-[#0C0E13] hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-center"
+              >
+                Show Released ({releasedItems.length})
+              </button>
+            )}
+          </div>
+        )}
+
         <div
-          className="inline-flex items-center p-1 bg-[#131720] border border-[#232938] rounded-lg overflow-x-auto"
+          className="inline-flex items-center p-1 bg-[#131720] border border-[#232938] rounded-lg overflow-x-auto max-w-full"
           role="group"
           aria-label="Filter upcoming watchlist"
         >
           {(
             [
               { id: 'all', label: 'All Upcoming' },
+              { id: 'released', label: `Released (${releasedItems.length})` },
               { id: 'movie', label: 'Movies' },
               { id: 'tv', label: 'TV Shows' },
               { id: 'soon', label: 'Within 30 Days' },
@@ -126,7 +201,7 @@ export function WatchlistView({
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                 filter === tab.id
                   ? 'bg-[#1F2636] text-[#F8FAFC]'
                   : 'text-[#94A3B8] hover:text-[#E2E8F0]'
@@ -163,11 +238,16 @@ export function WatchlistView({
               const release = formatReleaseLabel(item.releaseDate);
               const isEditing = editingDateId === item.id;
               const isMoving = movingId === item.id;
+              const highlightReleased = releaseAlertsEnabled && release.isReleased;
 
               return (
                 <article
                   key={item.id}
-                  className="p-4 rounded-xl bg-[#131720] border border-[#1E2330] hover:border-[#2B3345] transition-colors flex gap-4"
+                  className={`p-4 rounded-xl border transition-colors flex gap-4 ${
+                    highlightReleased
+                      ? 'bg-emerald-950/15 border-emerald-500/50 hover:border-emerald-400/70'
+                      : 'bg-[#131720] border-[#1E2330] hover:border-[#2B3345]'
+                  }`}
                 >
                   <PosterImage
                     src={item.posterUrl}
@@ -178,6 +258,13 @@ export function WatchlistView({
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
+                      {highlightReleased && (
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 mb-1">
+                          <BellRing className="w-3 h-3" aria-hidden="true" />
+                          <span>Released · Ready to Watch</span>
+                        </div>
+                      )}
+
                       <div className="flex items-start justify-between gap-2">
                         <h2 className="font-display text-base font-semibold text-[#F8FAFC] leading-snug line-clamp-2">
                           {item.title}
@@ -263,7 +350,11 @@ export function WatchlistView({
                         type="button"
                         disabled={isMoving}
                         onClick={() => handleMove(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#181D29] hover:bg-amber-400 text-[#E2E8F0] hover:text-[#0C0E13] border border-[#262E40] hover:border-amber-400 rounded-lg transition-colors whitespace-nowrap min-h-[36px]"
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap min-h-[36px] ${
+                          highlightReleased
+                            ? 'bg-emerald-500 text-[#0C0E13] border-emerald-400 hover:bg-emerald-400'
+                            : 'bg-[#181D29] hover:bg-amber-400 text-[#E2E8F0] hover:text-[#0C0E13] border-[#262E40] hover:border-amber-400'
+                        }`}
                       >
                         {isMoving ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />

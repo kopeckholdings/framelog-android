@@ -23,7 +23,13 @@ import {
   fetchTvShowDetails,
   type ApiTvShowPayload,
 } from './utils/mediaApi.ts';
-import { loadLibraryState, saveLibraryState } from './utils/storage.ts';
+import {
+  formatReleaseLabel,
+  loadLibraryState,
+  loadReleaseAlertsEnabled,
+  saveLibraryState,
+  saveReleaseAlertsEnabled,
+} from './utils/storage.ts';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
@@ -43,6 +49,9 @@ export default function App() {
   );
   const [selectedShowId, setSelectedShowId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [releaseAlertsEnabled, setReleaseAlertsEnabled] = useState<boolean>(() =>
+    loadReleaseAlertsEnabled(),
+  );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -108,6 +117,19 @@ export default function App() {
     () => library.tvShows.find((s) => s.id === selectedShowId) ?? null,
     [library.tvShows, selectedShowId],
   );
+
+  const releasedWatchlistCount = useMemo(() => {
+    if (!releaseAlertsEnabled) return 0;
+    return library.watchlist.filter(
+      (w) => formatReleaseLabel(w.releaseDate).isReleased,
+    ).length;
+  }, [library.watchlist, releaseAlertsEnabled]);
+
+  const handleToggleReleaseAlerts = (enabled: boolean) => {
+    setReleaseAlertsEnabled(enabled);
+    saveReleaseAlertsEnabled(enabled);
+    showToast(enabled ? 'Release alerts enabled' : 'Release alerts disabled');
+  };
 
   const openAddModal = (filter: 'all' | 'movie' | 'tv' = 'all') => {
     setAddModalFilter(filter);
@@ -555,6 +577,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenAddModal={() => openAddModal('all')}
+        releasedAlertCount={releasedWatchlistCount}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
@@ -564,6 +587,8 @@ export default function App() {
             tvShows={library.tvShows}
             watchlist={library.watchlist}
             isLoadingStarter={isLoadingStarter}
+            releaseAlertsEnabled={releaseAlertsEnabled}
+            onToggleReleaseAlerts={handleToggleReleaseAlerts}
             onNavigate={setActiveTab}
             onOpenAddModal={(filter) => openAddModal(filter ?? 'all')}
             onToggleMovieWatched={handleToggleMovieWatched}
@@ -595,6 +620,8 @@ export default function App() {
           <WatchlistView
             watchlist={library.watchlist}
             watchlistExternalIds={watchlistExternalIds}
+            releaseAlertsEnabled={releaseAlertsEnabled}
+            onToggleReleaseAlerts={handleToggleReleaseAlerts}
             onUpdateReleaseDate={handleUpdateReleaseDate}
             onMoveToLibrary={handleMoveToLibrary}
             onRemoveWatchlistItem={handleRemoveWatchlistItem}

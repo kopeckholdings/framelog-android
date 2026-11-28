@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Film, Tv } from 'lucide-react';
+import { ArrowRight, BellRing, Check, Film, Tv } from 'lucide-react';
 import type { MovieItem, TvShowItem, WatchlistItem } from '../types.ts';
 import {
   formatEpisodeCode,
@@ -14,6 +14,8 @@ interface OverviewViewProps {
   tvShows: TvShowItem[];
   watchlist: WatchlistItem[];
   isLoadingStarter: boolean;
+  releaseAlertsEnabled: boolean;
+  onToggleReleaseAlerts: (enabled: boolean) => void;
   onNavigate: (tab: NavTab) => void;
   onOpenAddModal: (filter?: 'all' | 'movie' | 'tv') => void;
   onToggleMovieWatched: (movieId: string) => void;
@@ -26,6 +28,8 @@ export function OverviewView({
   tvShows,
   watchlist,
   isLoadingStarter,
+  releaseAlertsEnabled,
+  onToggleReleaseAlerts,
   onNavigate,
   onOpenAddModal,
   onToggleMovieWatched,
@@ -44,6 +48,9 @@ export function OverviewView({
 
   const sortedWatchlist = [...watchlist].sort((a, b) =>
     a.releaseDate.localeCompare(b.releaseDate),
+  );
+  const releasedWatchlist = sortedWatchlist.filter(
+    (item) => formatReleaseLabel(item.releaseDate).isReleased,
   );
 
   return (
@@ -125,6 +132,49 @@ export function OverviewView({
           </div>
         </div>
       </section>
+
+      {releaseAlertsEnabled && releasedWatchlist.length > 0 && (
+        <section
+          role="status"
+          aria-live="polite"
+          className="p-4 sm:p-5 rounded-xl bg-emerald-950/25 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <BellRing
+              className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                {releasedWatchlist.length === 1
+                  ? `"${releasedWatchlist[0].title}" is now released`
+                  : `${releasedWatchlist.length} watchlisted titles are now released`}
+              </h2>
+              <p className="text-xs text-[#CBD5E1] mt-0.5 truncate">
+                {releasedWatchlist.map((i) => i.title).join(', ')} — ready to
+                move into your library.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('watchlist')}
+              className="px-3.5 py-2 text-xs font-semibold bg-emerald-500 text-[#0C0E13] hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap"
+            >
+              View in Watchlist
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleReleaseAlerts(false)}
+              className="px-3 py-2 text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131720] border border-[#232938] rounded-lg transition-colors whitespace-nowrap"
+            >
+              Disable Alerts
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-4">
@@ -372,13 +422,16 @@ export function OverviewView({
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[#1E2330] rounded-xl bg-[#131720] border border-[#1E2330]">
+            <div className="divide-y divide-[#1E2330] rounded-xl bg-[#131720] border border-[#1E2330] overflow-hidden">
               {sortedWatchlist.slice(0, 4).map((item) => {
                 const release = formatReleaseLabel(item.releaseDate);
+                const highlight = releaseAlertsEnabled && release.isReleased;
                 return (
                   <div
                     key={item.id}
-                    className="p-4 flex items-center gap-3.5"
+                    className={`p-4 flex items-center gap-3.5 ${
+                      highlight ? 'bg-emerald-950/20' : ''
+                    }`}
                   >
                     <PosterImage
                       src={item.posterUrl}
@@ -396,15 +449,20 @@ export function OverviewView({
                       </div>
                     </div>
                     <span
-                      className={`font-mono text-xs tabular-nums shrink-0 ${
-                        release.isReleased
-                          ? 'text-emerald-400'
-                          : release.isSoon
-                            ? 'text-amber-400'
-                            : 'text-[#94A3B8]'
+                      className={`inline-flex items-center gap-1 font-mono text-xs tabular-nums shrink-0 ${
+                        highlight
+                          ? 'text-emerald-400 font-semibold'
+                          : release.isReleased
+                            ? 'text-emerald-400'
+                            : release.isSoon
+                              ? 'text-amber-400'
+                              : 'text-[#94A3B8]'
                       }`}
                     >
-                      {release.countdownText}
+                      {highlight && (
+                        <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>{release.countdownText}</span>
                     </span>
                   </div>
                 );

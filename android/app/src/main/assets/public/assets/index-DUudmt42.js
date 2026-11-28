@@ -11545,6 +11545,67 @@ var ArrowRight = createLucideIcon("arrow-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var BellOff = createLucideIcon("bell-off", [
+	["path", {
+		d: "M10.268 21a2 2 0 0 0 3.464 0",
+		key: "vwvbt9"
+	}],
+	["path", {
+		d: "M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742",
+		key: "178tsu"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}],
+	["path", {
+		d: "M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
+		key: "1hqiys"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var BellRing = createLucideIcon("bell-ring", [
+	["path", {
+		d: "M10.268 21a2 2 0 0 0 3.464 0",
+		key: "vwvbt9"
+	}],
+	["path", {
+		d: "M22 8c0-2.3-.8-4.3-2-6",
+		key: "5bb3ad"
+	}],
+	["path", {
+		d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+		key: "11g9vi"
+	}],
+	["path", {
+		d: "M4 2C2.8 3.7 2 5.7 2 8",
+		key: "tap9e0"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Bell = createLucideIcon("bell", [["path", {
+	d: "M10.268 21a2 2 0 0 0 3.464 0",
+	key: "vwvbt9"
+}], ["path", {
+	d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+	key: "11g9vi"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CalendarPlus = createLucideIcon("calendar-plus", [
 	["path", {
 		d: "M16 19h6",
@@ -12174,6 +12235,21 @@ function MoviesView({ movies, onToggleWatched, onRateMovie, onRemoveMovie, onOpe
 }
 // src/utils/storage.ts
 var STORAGE_KEY = "framelog_library_v1";
+var RELEASE_ALERTS_KEY = "framelog_release_alerts_v1";
+function loadReleaseAlertsEnabled() {
+	try {
+		const raw = window.localStorage.getItem(RELEASE_ALERTS_KEY);
+		if (raw === null) return true;
+		return raw === "true";
+	} catch {
+		return true;
+	}
+}
+function saveReleaseAlertsEnabled(enabled) {
+	try {
+		window.localStorage.setItem(RELEASE_ALERTS_KEY, String(enabled));
+	} catch {}
+}
 function loadLibraryState() {
 	try {
 		const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -12262,7 +12338,7 @@ function formatReleaseLabel(releaseDate) {
 	};
 }
 // src/components/OverviewView.tsx
-function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, onNavigate, onOpenAddModal, onToggleMovieWatched, onToggleEpisode, onSelectShow }) {
+function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, releaseAlertsEnabled, onToggleReleaseAlerts, onNavigate, onOpenAddModal, onToggleMovieWatched, onToggleEpisode, onSelectShow }) {
 	const watchedMoviesCount = movies.filter((m) => m.watched).length;
 	const totalEpisodesWatched = tvShows.reduce((sum, show) => sum + show.episodes.filter((ep) => ep.watched).length, 0);
 	const activeShows = tvShows.filter((show) => {
@@ -12270,6 +12346,7 @@ function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, onNavigate
 		return p.totalCount === 0 || p.watchedCount < p.totalCount;
 	});
 	const sortedWatchlist = [...watchlist].sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+	const releasedWatchlist = sortedWatchlist.filter((item) => formatReleaseLabel(item.releaseDate).isReleased);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-10",
 		children: [
@@ -12371,6 +12448,40 @@ function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, onNavigate
 						})]
 					})
 				]
+			}),
+			releaseAlertsEnabled && releasedWatchlist.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				role: "status",
+				"aria-live": "polite",
+				className: "p-4 sm:p-5 rounded-xl bg-emerald-950/25 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start gap-3 min-w-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, {
+						className: "w-5 h-5 text-emerald-400 shrink-0 mt-0.5",
+						"aria-hidden": "true"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-sm sm:text-base font-semibold text-[#F8FAFC]",
+							children: releasedWatchlist.length === 1 ? `"${releasedWatchlist[0].title}" is now released` : `${releasedWatchlist.length} watchlisted titles are now released`
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-[#CBD5E1] mt-0.5 truncate",
+							children: [releasedWatchlist.map((i) => i.title).join(", "), " — ready to move into your library."]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => onNavigate("watchlist"),
+						className: "px-3.5 py-2 text-xs font-semibold bg-emerald-500 text-[#0C0E13] hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap",
+						children: "View in Watchlist"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => onToggleReleaseAlerts(false),
+						className: "px-3 py-2 text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131720] border border-[#232938] rounded-lg transition-colors whitespace-nowrap",
+						children: "Disable Alerts"
+					})]
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "space-y-4",
@@ -12600,11 +12711,12 @@ function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, onNavigate
 							children: "Explore Upcoming"
 						})]
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-[#1E2330] rounded-xl bg-[#131720] border border-[#1E2330]",
+						className: "divide-y divide-[#1E2330] rounded-xl bg-[#131720] border border-[#1E2330] overflow-hidden",
 						children: sortedWatchlist.slice(0, 4).map((item) => {
 							const release = formatReleaseLabel(item.releaseDate);
+							const highlight = releaseAlertsEnabled && release.isReleased;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 flex items-center gap-3.5",
+								className: `p-4 flex items-center gap-3.5 ${highlight ? "bg-emerald-950/20" : ""}`,
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PosterImage, {
 										src: item.posterUrl,
@@ -12627,9 +12739,12 @@ function OverviewView({ movies, tvShows, watchlist, isLoadingStarter, onNavigate
 											]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `font-mono text-xs tabular-nums shrink-0 ${release.isReleased ? "text-emerald-400" : release.isSoon ? "text-amber-400" : "text-[#94A3B8]"}`,
-										children: release.countdownText
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `inline-flex items-center gap-1 font-mono text-xs tabular-nums shrink-0 ${highlight ? "text-emerald-400 font-semibold" : release.isReleased ? "text-emerald-400" : release.isSoon ? "text-amber-400" : "text-[#94A3B8]"}`,
+										children: [highlight && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, {
+											className: "w-3.5 h-3.5",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: release.countdownText })]
 									})
 								]
 							}, item.id);
@@ -44436,7 +44551,7 @@ var NAV_ITEMS = [
 		label: "Statistics"
 	}
 ];
-function TopBar({ activeTab, onSelectTab, onOpenAddModal }) {
+function TopBar({ activeTab, onSelectTab, onOpenAddModal, releasedAlertCount = 0 }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 		className: "md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[env(safe-area-inset-top)]",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -44453,14 +44568,23 @@ function TopBar({ activeTab, onSelectTab, onOpenAddModal }) {
 					className: "hidden md:flex items-center gap-7",
 					children: NAV_ITEMS.map((item) => {
 						const isActive = activeTab === item.id;
+						const showCount = item.id === "watchlist" && releasedAlertCount > 0;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => onSelectTab(item.id),
-							className: `relative py-5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${isActive ? "text-[#F8FAFC]" : "text-[#94A3B8] hover:text-[#E2E8F0]"}`,
-							children: [item.label, isActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								className: "absolute inset-x-0 bottom-0 h-0.5 bg-amber-400"
-							})]
+							className: `relative py-5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${isActive ? "text-[#F8FAFC]" : "text-[#94A3B8] hover:text-[#E2E8F0]"}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label }),
+								showCount && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono text-xs font-semibold text-emerald-400 tabular-nums",
+									"aria-label": `${releasedAlertCount} released`,
+									children: releasedAlertCount
+								}),
+								isActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									className: "absolute inset-x-0 bottom-0 h-0.5 bg-amber-400"
+								})
+							]
 						}, item.id);
 					})
 				}),
@@ -44482,14 +44606,22 @@ function TopBar({ activeTab, onSelectTab, onOpenAddModal }) {
 			className: "md:hidden border-t border-[#1A1F2B] px-4 flex items-center justify-between overflow-x-auto",
 			children: NAV_ITEMS.map((item) => {
 				const isActive = activeTab === item.id;
+				const showCount = item.id === "watchlist" && releasedAlertCount > 0;
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => onSelectTab(item.id),
-					className: `relative py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${isActive ? "text-amber-400" : "text-[#94A3B8]"}`,
-					children: [item.label, isActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"aria-hidden": "true",
-						className: "absolute inset-x-1 bottom-0 h-0.5 bg-amber-400"
-					})]
+					className: `relative py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${isActive ? "text-amber-400" : "text-[#94A3B8]"}`,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label }),
+						showCount && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono text-[11px] font-semibold text-emerald-400 tabular-nums",
+							children: releasedAlertCount
+						}),
+						isActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							className: "absolute inset-x-1 bottom-0 h-0.5 bg-amber-400"
+						})
+					]
 				}, item.id);
 			})
 		})]
@@ -44728,7 +44860,7 @@ function TvShowsView({ tvShows, onToggleEpisode, onSelectShow, onOpenAddTv }) {
 	});
 }
 // src/components/WatchlistView.tsx
-function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, onMoveToLibrary, onRemoveWatchlistItem, onAddDiscoveredToWatchlist, onOpenAddModal }) {
+function WatchlistView({ watchlist, watchlistExternalIds, releaseAlertsEnabled, onToggleReleaseAlerts, onUpdateReleaseDate, onMoveToLibrary, onRemoveWatchlistItem, onAddDiscoveredToWatchlist, onOpenAddModal }) {
 	const [filter, setFilter] = (0, import_react.useState)("all");
 	const [movingId, setMovingId] = (0, import_react.useState)(null);
 	const [editingDateId, setEditingDateId] = (0, import_react.useState)(null);
@@ -44751,8 +44883,10 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 	(0, import_react.useEffect)(() => {
 		loadDiscover();
 	}, []);
+	const releasedItems = (0, import_react.useMemo)(() => watchlist.filter((item) => formatReleaseLabel(item.releaseDate).isReleased), [watchlist]);
 	const filteredWatchlist = (0, import_react.useMemo)(() => {
 		return [...watchlist].filter((item) => {
+			if (filter === "released") return formatReleaseLabel(item.releaseDate).isReleased;
 			if (filter === "movie" && item.mediaType !== "movie") return false;
 			if (filter === "tv" && item.mediaType !== "tv") return false;
 			if (filter === "soon") {
@@ -44782,24 +44916,71 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-sm text-[#94A3B8] mt-1 tabular-nums",
 						children: "Track upcoming movies and TV premieres, then move them straight into your library when they release."
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onOpenAddModal,
-						className: "inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-400 text-[#0C0E13] rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 min-h-[40px] self-start sm:self-auto",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-							className: "w-4 h-4",
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "switch",
+							"aria-checked": releaseAlertsEnabled,
+							onClick: () => onToggleReleaseAlerts(!releaseAlertsEnabled),
+							className: `inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${releaseAlertsEnabled ? "bg-[#17211E] border-emerald-500/40 text-emerald-300 hover:bg-[#1B2925]" : "bg-[#131720] border-[#232938] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1A202C]"}`,
+							children: [releaseAlertsEnabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, {
+								className: "w-3.5 h-3.5",
+								"aria-hidden": "true"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, {
+								className: "w-3.5 h-3.5",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Release Alerts: ", releaseAlertsEnabled ? "On" : "Off"] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenAddModal,
+							className: "inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-400 text-[#0C0E13] rounded-lg hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 min-h-[40px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+								className: "w-4 h-4",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Upcoming Release" })]
+						})]
+					})]
+				}),
+				releaseAlertsEnabled && releasedItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					role: "status",
+					"aria-live": "polite",
+					className: "p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, {
+							className: "w-5 h-5 text-emerald-400 shrink-0 mt-0.5",
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Upcoming Release" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-sm font-semibold text-[#F8FAFC]",
+							children: releasedItems.length === 1 ? `${releasedItems[0].title} is released and ready to watch.` : `${releasedItems.length} watchlisted titles are released and ready to watch.`
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-[#CBD5E1] mt-0.5",
+							children: "Move released titles into your library to start logging or checking off episodes."
+						})] })]
+					}), filter !== "released" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setFilter("released"),
+						className: "px-3 py-1.5 text-xs font-semibold bg-emerald-500 text-[#0C0E13] hover:bg-emerald-400 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-center",
+						children: [
+							"Show Released (",
+							releasedItems.length,
+							")"
+						]
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "inline-flex items-center p-1 bg-[#131720] border border-[#232938] rounded-lg overflow-x-auto",
+					className: "inline-flex items-center p-1 bg-[#131720] border border-[#232938] rounded-lg overflow-x-auto max-w-full",
 					role: "group",
 					"aria-label": "Filter upcoming watchlist",
 					children: [
 						{
 							id: "all",
 							label: "All Upcoming"
+						},
+						{
+							id: "released",
+							label: `Released (${releasedItems.length})`
 						},
 						{
 							id: "movie",
@@ -44816,7 +44997,7 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 					].map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setFilter(tab.id),
-						className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${filter === tab.id ? "bg-[#1F2636] text-[#F8FAFC]" : "text-[#94A3B8] hover:text-[#E2E8F0]"}`,
+						className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${filter === tab.id ? "bg-[#1F2636] text-[#F8FAFC]" : "text-[#94A3B8] hover:text-[#E2E8F0]"}`,
 						children: tab.label
 					}, tab.id))
 				}),
@@ -44848,8 +45029,9 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 						const release = formatReleaseLabel(item.releaseDate);
 						const isEditing = editingDateId === item.id;
 						const isMoving = movingId === item.id;
+						const highlightReleased = releaseAlertsEnabled && release.isReleased;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "p-4 rounded-xl bg-[#131720] border border-[#1E2330] hover:border-[#2B3345] transition-colors flex gap-4",
+							className: `p-4 rounded-xl border transition-colors flex gap-4 ${highlightReleased ? "bg-emerald-950/15 border-emerald-500/50 hover:border-emerald-400/70" : "bg-[#131720] border-[#1E2330] hover:border-[#2B3345]"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PosterImage, {
 								src: item.posterUrl,
 								alt: item.title,
@@ -44858,6 +45040,13 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex-1 min-w-0 flex flex-col justify-between",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									highlightReleased && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 mb-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, {
+											className: "w-3 h-3",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Released · Ready to Watch" })]
+									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-start justify-between gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -44927,7 +45116,7 @@ function WatchlistView({ watchlist, watchlistExternalIds, onUpdateReleaseDate, o
 										type: "button",
 										disabled: isMoving,
 										onClick: () => handleMove(item),
-										className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#181D29] hover:bg-amber-400 text-[#E2E8F0] hover:text-[#0C0E13] border border-[#262E40] hover:border-amber-400 rounded-lg transition-colors whitespace-nowrap min-h-[36px]",
+										className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap min-h-[36px] ${highlightReleased ? "bg-emerald-500 text-[#0C0E13] border-emerald-400 hover:bg-emerald-400" : "bg-[#181D29] hover:bg-amber-400 text-[#E2E8F0] hover:text-[#0C0E13] border-[#262E40] hover:border-amber-400"}`,
 										children: [isMoving ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
 											className: "w-3.5 h-3.5",
 											"aria-hidden": "true"
@@ -45048,6 +45237,7 @@ function App() {
 	const [addModalFilter, setAddModalFilter] = (0, import_react.useState)("all");
 	const [selectedShowId, setSelectedShowId] = (0, import_react.useState)(null);
 	const [toastMessage, setToastMessage] = (0, import_react.useState)(null);
+	const [releaseAlertsEnabled, setReleaseAlertsEnabled] = (0, import_react.useState)(() => loadReleaseAlertsEnabled());
 	const fileInputRef = (0, import_react.useRef)(null);
 	const showToast = (msg) => {
 		setToastMessage(msg);
@@ -45092,6 +45282,15 @@ function App() {
 		return set;
 	}, [library.watchlist]);
 	const selectedShow = (0, import_react.useMemo)(() => library.tvShows.find((s) => s.id === selectedShowId) ?? null, [library.tvShows, selectedShowId]);
+	const releasedWatchlistCount = (0, import_react.useMemo)(() => {
+		if (!releaseAlertsEnabled) return 0;
+		return library.watchlist.filter((w) => formatReleaseLabel(w.releaseDate).isReleased).length;
+	}, [library.watchlist, releaseAlertsEnabled]);
+	const handleToggleReleaseAlerts = (enabled) => {
+		setReleaseAlertsEnabled(enabled);
+		saveReleaseAlertsEnabled(enabled);
+		showToast(enabled ? "Release alerts enabled" : "Release alerts disabled");
+	};
 	const openAddModal = (filter = "all") => {
 		setAddModalFilter(filter);
 		setAddModalOpen(true);
@@ -45450,7 +45649,8 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopBar, {
 				activeTab,
 				onSelectTab: setActiveTab,
-				onOpenAddModal: () => openAddModal("all")
+				onOpenAddModal: () => openAddModal("all"),
+				releasedAlertCount: releasedWatchlistCount
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
 				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10",
@@ -45460,6 +45660,8 @@ function App() {
 						tvShows: library.tvShows,
 						watchlist: library.watchlist,
 						isLoadingStarter,
+						releaseAlertsEnabled,
+						onToggleReleaseAlerts: handleToggleReleaseAlerts,
 						onNavigate: setActiveTab,
 						onOpenAddModal: (filter) => openAddModal(filter ?? "all"),
 						onToggleMovieWatched: handleToggleMovieWatched,
@@ -45482,6 +45684,8 @@ function App() {
 					activeTab === "watchlist" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WatchlistView, {
 						watchlist: library.watchlist,
 						watchlistExternalIds,
+						releaseAlertsEnabled,
+						onToggleReleaseAlerts: handleToggleReleaseAlerts,
 						onUpdateReleaseDate: handleUpdateReleaseDate,
 						onMoveToLibrary: handleMoveToLibrary,
 						onRemoveWatchlistItem: handleRemoveWatchlistItem,

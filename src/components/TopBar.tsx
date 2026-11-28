@@ -6,6 +6,7 @@ interface TopBarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onOpenAddModal: () => void;
+  releasedAlertCount?: number;
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
@@ -20,6 +21,7 @@ export function TopBar({
   activeTab,
   onSelectTab,
   onOpenAddModal,
+  releasedAlertCount = 0,
 }: TopBarProps) {
   return (
     <header className="md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[env(safe-area-inset-top)]">
@@ -38,18 +40,28 @@ export function TopBar({
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
+            const showCount =
+              item.id === 'watchlist' && releasedAlertCount > 0;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative py-5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${
+                className={`relative py-5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${
                   isActive
                     ? 'text-[#F8FAFC]'
                     : 'text-[#94A3B8] hover:text-[#E2E8F0]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {showCount && (
+                  <span
+                    className="font-mono text-xs font-semibold text-emerald-400 tabular-nums"
+                    aria-label={`${releasedAlertCount} released`}
+                  >
+                    {releasedAlertCount}
+                  </span>
+                )}
                 {isActive && (
                   <span
                     aria-hidden="true"
@@ -79,16 +91,22 @@ export function TopBar({
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
+          const showCount = item.id === 'watchlist' && releasedAlertCount > 0;
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+              className={`relative py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
                 isActive ? 'text-amber-400' : 'text-[#94A3B8]'
               }`}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {showCount && (
+                <span className="font-mono text-[11px] font-semibold text-emerald-400 tabular-nums">
+                  {releasedAlertCount}
+                </span>
+              )}
               {isActive && (
                 <span
                   aria-hidden="true"

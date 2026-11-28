@@ -1,6 +1,25 @@
 import type { EpisodeItem, LibraryState, TvShowItem } from '../types.ts';
 
 const STORAGE_KEY = 'framelog_library_v1';
+const RELEASE_ALERTS_KEY = 'framelog_release_alerts_v1';
+
+export function loadReleaseAlertsEnabled(): boolean {
+  try {
+    const raw = window.localStorage.getItem(RELEASE_ALERTS_KEY);
+    if (raw === null) return true;
+    return raw === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export function saveReleaseAlertsEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(RELEASE_ALERTS_KEY, String(enabled));
+  } catch {
+    // Storage unavailable
+  }
+}
 
 export function loadLibraryState(): LibraryState | null {
   try {
