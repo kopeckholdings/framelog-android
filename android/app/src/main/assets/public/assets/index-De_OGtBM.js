@@ -14336,7 +14336,7 @@ function ShowDetailDrawer({ show, onClose, onToggleEpisode, onToggleSeason, onMa
 									"aria-checked": ep.watched,
 									"aria-label": `Mark ${code} ${ep.name} as ${ep.watched ? "unwatched" : "watched"}`,
 									onClick: () => onToggleEpisode(show.id, ep.id),
-									className: `mt-0.5 w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${ep.watched ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300" : "bg-[#0C0E13] border-[#2A3244] text-transparent hover:border-amber-400/70"}`,
+									className: `mt-0.5 w-10 h-10 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${ep.watched ? "bg-emerald-500/20 border-emerald-400/70 text-emerald-300" : "bg-[#151A26] border-white/80 text-transparent hover:border-white hover:text-white/40"}`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
