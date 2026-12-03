@@ -13708,7 +13708,7 @@ function SearchAddModal({ isOpen, initialMode = "search", initialFilter = "all",
 		onClose();
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-start justify-center bg-black/75 backdrop-blur-sm p-4 sm:pt-16 overflow-y-auto",
+		className: "fixed inset-0 z-50 flex items-start justify-center bg-black/75 backdrop-blur-sm px-4 pt-[calc(1rem+var(--app-safe-top))] pb-[calc(1rem+var(--app-safe-bottom))] sm:pt-16 overflow-y-auto",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "add-title-modal-heading",
@@ -14120,10 +14120,10 @@ function ShowDetailDrawer({ show, onClose, onToggleEpisode, onToggleSeason, onMa
 			if (e.target === e.currentTarget) onClose();
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-2xl bg-[#11151E] border-l border-[#232938] h-full flex flex-col shadow-2xl",
+			className: "w-full max-w-2xl bg-[#11151E] border-l border-[#232938] h-full flex flex-col shadow-2xl pt-[var(--app-safe-top)]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-6 border-b border-[#1E2432] flex items-start gap-4",
+					className: "p-5 sm:p-6 border-b border-[#1E2432] flex items-start gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PosterImage, {
 						src: show.posterUrl,
 						alt: show.title,
@@ -14221,24 +14221,45 @@ function ShowDetailDrawer({ show, onClose, onToggleEpisode, onToggleSeason, onMa
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Episode" })]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 shrink-0",
-						children: [seasonEpisodes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onToggleSeason(show.id, activeSeason, !isSeasonComplete),
-							className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#181D29] hover:bg-[#212838] text-[#E2E8F0] border border-[#262E40] rounded-md transition-colors whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckCheck, {
-								className: "w-3.5 h-3.5 text-amber-400",
-								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSeasonComplete ? `Uncheck S${activeSeason}` : `Watch All S${activeSeason}` })]
-						}), show.tvmazeId > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: handleRefresh,
-							disabled: isRefreshing,
-							title: "Sync latest episodes from TVMaze",
-							className: "p-1.5 text-[#94A3B8] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors",
-							"aria-label": "Sync episodes from TVMaze",
-							children: isRefreshing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" })
-						})]
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							seasonEpisodes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onToggleSeason(show.id, activeSeason, !isSeasonComplete),
+								className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#181D29] hover:bg-[#212838] text-[#E2E8F0] border border-[#262E40] rounded-md transition-colors whitespace-nowrap shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckCheck, {
+									className: "w-3.5 h-3.5 text-amber-400",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isSeasonComplete ? `Uncheck S${activeSeason}` : `Watch All S${activeSeason}` })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onMarkAllWatched(show.id, progress.watchedCount < progress.totalCount),
+								className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors whitespace-nowrap shrink-0",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: progress.watchedCount === progress.totalCount && progress.totalCount > 0 ? "Reset All Episodes" : "Mark Entire Series Watched" })
+							}),
+							show.tvmazeId > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleRefresh,
+								disabled: isRefreshing,
+								title: "Sync latest episodes from TVMaze",
+								className: "p-1.5 text-[#94A3B8] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors",
+								"aria-label": "Sync episodes from TVMaze",
+								children: isRefreshing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									onRemoveShow(show.id);
+									onClose();
+								},
+								className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 hover:text-red-300 bg-[#181D29] hover:bg-red-950/40 border border-red-500/25 rounded-md transition-colors whitespace-nowrap shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+									className: "w-3.5 h-3.5",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Remove Show" })]
+							})
+						]
 					})]
 				}),
 				showAddEpisodeForm && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -14292,7 +14313,7 @@ function ShowDetailDrawer({ show, onClose, onToggleEpisode, onToggleSeason, onMa
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex-1 overflow-y-auto divide-y divide-[#1A202D]",
+					className: "flex-1 overflow-y-auto divide-y divide-[#1A202D] pb-[calc(1.5rem+var(--app-safe-bottom))]",
 					children: seasonEpisodes.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "p-10 text-center space-y-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -14363,26 +14384,6 @@ function ShowDetailDrawer({ show, onClose, onToggleEpisode, onToggleSeason, onMa
 							]
 						}, ep.id);
 					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-6 py-3.5 border-t border-[#1E2432] bg-[#0E1118] flex items-center justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => {
-							onRemoveShow(show.id);
-							onClose();
-						},
-						className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded-md transition-colors",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-							className: "w-3.5 h-3.5",
-							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Remove Show" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onMarkAllWatched(show.id, progress.watchedCount < progress.totalCount),
-						className: "px-3.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors",
-						children: progress.watchedCount === progress.totalCount && progress.totalCount > 0 ? "Reset All Episodes" : "Mark Entire Series Watched"
-					})]
 				})
 			]
 		})
@@ -44553,7 +44554,7 @@ var NAV_ITEMS = [
 ];
 function TopBar({ activeTab, onSelectTab, onOpenAddModal, releasedAlertCount = 0 }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		className: "md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[env(safe-area-inset-top)]",
+		className: "md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[var(--app-safe-top)]",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8",
 			children: [
@@ -45644,7 +45645,7 @@ function App() {
 		e.target.value = "";
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9] pb-[env(safe-area-inset-bottom)]",
+		className: "min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9] pb-[var(--app-safe-bottom)]",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopBar, {
 				activeTab,
@@ -45758,7 +45759,7 @@ function App() {
 			toastMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "status",
 				"aria-live": "polite",
-				className: "fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#181D29] border border-amber-400/40 text-sm font-medium text-[#F8FAFC] rounded-lg shadow-xl",
+				className: "fixed bottom-[calc(1.25rem+var(--app-safe-bottom))] right-5 z-50 px-4 py-2.5 bg-[#181D29] border border-amber-400/40 text-sm font-medium text-[#F8FAFC] rounded-lg shadow-xl",
 				children: toastMessage
 			})
 		]

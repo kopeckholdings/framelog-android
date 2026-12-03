@@ -114,8 +114,8 @@ export function ShowDetailDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl bg-[#11151E] border-l border-[#232938] h-full flex flex-col shadow-2xl">
-        <div className="p-6 border-b border-[#1E2432] flex items-start gap-4">
+      <div className="w-full max-w-2xl bg-[#11151E] border-l border-[#232938] h-full flex flex-col shadow-2xl pt-[var(--app-safe-top)]">
+        <div className="p-5 sm:p-6 border-b border-[#1E2432] flex items-start gap-4">
           <PosterImage
             src={show.posterUrl}
             alt={show.title}
@@ -218,7 +218,7 @@ export function ShowDetailDrawer({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             {seasonEpisodes.length > 0 && (
               <button
                 type="button"
@@ -236,6 +236,23 @@ export function ShowDetailDrawer({
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={() =>
+                onMarkAllWatched(
+                  show.id,
+                  progress.watchedCount < progress.totalCount,
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>
+                {progress.watchedCount === progress.totalCount && progress.totalCount > 0
+                  ? 'Reset All Episodes'
+                  : 'Mark Entire Series Watched'}
+              </span>
+            </button>
+
             {show.tvmazeId > 0 && (
               <button
                 type="button"
@@ -252,6 +269,18 @@ export function ShowDetailDrawer({
                 )}
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                onRemoveShow(show.id);
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 hover:text-red-300 bg-[#181D29] hover:bg-red-950/40 border border-red-500/25 rounded-md transition-colors whitespace-nowrap shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Remove Show</span>
+            </button>
           </div>
         </div>
 
@@ -305,7 +334,7 @@ export function ShowDetailDrawer({
           </form>
         )}
 
-        <div className="flex-1 overflow-y-auto divide-y divide-[#1A202D]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#1A202D] pb-[calc(1.5rem+var(--app-safe-bottom))]">
           {seasonEpisodes.length === 0 ? (
             <div className="p-10 text-center space-y-3">
               <p className="text-sm text-[#94A3B8]">
@@ -392,35 +421,6 @@ export function ShowDetailDrawer({
               );
             })
           )}
-        </div>
-
-        <div className="px-6 py-3.5 border-t border-[#1E2432] bg-[#0E1118] flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              onRemoveShow(show.id);
-              onClose();
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded-md transition-colors"
-          >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Remove Show</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              onMarkAllWatched(
-                show.id,
-                progress.watchedCount < progress.totalCount,
-              )
-            }
-            className="px-3.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-[#F8FAFC] bg-[#181D29] hover:bg-[#212838] border border-[#262E40] rounded-md transition-colors"
-          >
-            {progress.watchedCount === progress.totalCount && progress.totalCount > 0
-              ? 'Reset All Episodes'
-              : 'Mark Entire Series Watched'}
-          </button>
         </div>
       </div>
     </div>

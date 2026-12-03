@@ -24,7 +24,7 @@ export function TopBar({
   releasedAlertCount = 0,
 }: TopBarProps) {
   return (
-    <header className="md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[env(safe-area-inset-top)]">
+    <header className="md:sticky md:top-0 z-30 bg-[#0C0E13]/95 backdrop-blur-md border-b border-[#1E2330] pt-[var(--app-safe-top)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
         <button
           type="button"

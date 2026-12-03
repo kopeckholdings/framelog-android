@@ -572,7 +572,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9] pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-screen flex flex-col bg-[#0C0E13] text-[#F1F5F9] pb-[var(--app-safe-bottom)]">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -701,7 +701,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#181D29] border border-amber-400/40 text-sm font-medium text-[#F8FAFC] rounded-lg shadow-xl"
+          className="fixed bottom-[calc(1.25rem+var(--app-safe-bottom))] right-5 z-50 px-4 py-2.5 bg-[#181D29] border border-amber-400/40 text-sm font-medium text-[#F8FAFC] rounded-lg shadow-xl"
         >
           {toastMessage}
         </div>

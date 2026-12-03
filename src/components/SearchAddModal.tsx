@@ -163,7 +163,7 @@ export function SearchAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 backdrop-blur-sm p-4 sm:pt-16 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 backdrop-blur-sm px-4 pt-[calc(1rem+var(--app-safe-top))] pb-[calc(1rem+var(--app-safe-bottom))] sm:pt-16 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-title-modal-heading"
