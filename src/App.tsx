@@ -27,6 +27,7 @@ import {
   formatReleaseLabel,
   loadLibraryState,
   loadReleaseAlertsEnabled,
+  normalizeLibraryState,
   saveLibraryState,
   saveReleaseAlertsEnabled,
 } from './utils/storage.ts';
@@ -75,11 +76,8 @@ export default function App() {
     fetchStarterLibrary()
       .then((data: LibraryState | null) => {
         if (cancelled || !data) return;
-        const normalized: LibraryState = {
-          movies: Array.isArray(data.movies) ? data.movies : [],
-          tvShows: Array.isArray(data.tvShows) ? data.tvShows : [],
-          watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
-        };
+        const normalized = normalizeLibraryState(data);
+        if (!normalized) return;
         setLibrary(normalized);
         saveLibraryState(normalized);
       })
@@ -556,12 +554,13 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as Partial<LibraryState>;
-        setLibrary({
-          movies: Array.isArray(parsed.movies) ? parsed.movies : [],
-          tvShows: Array.isArray(parsed.tvShows) ? parsed.tvShows : [],
-          watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
-        });
+        const parsed = JSON.parse(String(reader.result)) as unknown;
+        const normalized = normalizeLibraryState(parsed);
+        if (!normalized) {
+          showToast('Invalid JSON backup file');
+          return;
+        }
+        setLibrary(normalized);
         showToast('Library imported successfully');
       } catch {
         showToast('Invalid JSON backup file');

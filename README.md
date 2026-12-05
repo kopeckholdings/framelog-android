@@ -89,7 +89,7 @@ NODE_ENV=production npm start
 
 FrameLog is pre-configured with **Capacitor** (`capacitor.config.ts`) and a standalone on-device API layer (`src/utils/mediaApi.ts`) using `CapacitorHttp`. When running inside the Android app, it calls TVMaze and IMDb directly from your phone—no external backend server is required.
 
-1. **Export/download the project** to a computer with [Android Studio](https://developer.android.com/studio) installed.
+1. **Export/download or clone the project** to a computer with [Android Studio](https://developer.android.com/studio) and **Node.js 22+** installed.
 2. **Install dependencies and sync the Android project**:
    ```bash
    npm install
@@ -102,6 +102,8 @@ FrameLog is pre-configured with **Capacitor** (`capacitor.config.ts`) and a stan
    ```
    - Connect your Android phone via USB (with **USB Debugging** enabled in Developer Options) and click **Run ▶** in Android Studio, **or**
    - Choose **Build → Build Bundle(s) / APK(s) → Build APK(s)** to generate a sideloadable `.apk` file (or **Generate Signed App Bundle / APK** for Play Store distribution).
+
+> **Important after `git pull`:** Capacitor's generated web bundle (`android/app/src/main/assets/public/`) is excluded by `android/.gitignore`. Whenever you pull updates from GitHub, always run `npm install && npm run android:sync` (using Node 22+), then run **Build → Clean Project** in Android Studio before rebuilding so the app does not launch to a blank screen.
 
 ## Scripts
 

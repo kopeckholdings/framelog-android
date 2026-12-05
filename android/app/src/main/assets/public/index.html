@@ -19,11 +19,62 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-De_OGtBM.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DttmDCHO.css">
+    <script type="module" crossorigin src="/assets/index-B0io9ly6.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SaHo6bEP.css">
   </head>
   <body class="bg-[#0C0E13] text-[#F1F5F9] antialiased selection:bg-amber-500/30 selection:text-amber-100">
     <div id="root"></div>
+    <script>
+      (function () {
+        var shown = false;
+        function showBootError(msg) {
+          if (shown) return;
+          var root = document.getElementById('root');
+          if (!root || root.childNodes.length > 0) return;
+          shown = true;
+          var box = document.createElement('div');
+          box.setAttribute(
+            'style',
+            'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#0C0E13;color:#F8FAFC;'
+          );
+          var card = document.createElement('div');
+          card.setAttribute(
+            'style',
+            'max-width:420px;width:100%;background:#131720;border:1px solid #232938;border-radius:12px;padding:20px;'
+          );
+          var h = document.createElement('h1');
+          h.setAttribute('style', 'margin:0 0 8px;font-size:16px;font-weight:700;');
+          h.textContent = 'FrameLog could not start';
+          var p = document.createElement('p');
+          p.setAttribute('style', 'margin:0 0 14px;font-size:13px;color:#94A3B8;line-height:1.5;word-break:break-word;');
+          p.textContent = msg;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute(
+            'style',
+            'background:#FBBF24;color:#0C0E13;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;'
+          );
+          b.textContent = 'Reload';
+          b.onclick = function () { window.location.reload(); };
+          card.appendChild(h);
+          card.appendChild(p);
+          card.appendChild(b);
+          box.appendChild(card);
+          root.appendChild(box);
+        }
+        window.addEventListener('error', function (e) {
+          showBootError((e && e.message) || 'Failed to load application script.');
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var root = document.getElementById('root');
+            if (root && root.childNodes.length === 0) {
+              showBootError('Web bundle did not mount. Run "npm install && npm run android:sync" before building in Android Studio.');
+            }
+          }, 1500);
+        });
+      })();
+    </script>
   </body>
 </html>
 
