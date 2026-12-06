@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, Download, RotateCcw, Trash2 } from 'lucide-react';
+import { exportJsonBackup } from '../utils/backup.ts';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -32,18 +33,13 @@ export class ErrorBoundary extends Component<
     // Error details are captured in state for user recovery.
   }
 
-  private handleExportRaw = () => {
+  private handleExportRaw = async () => {
     try {
       const raw = window.localStorage.getItem('framelog_library_v1') || '{}';
-      const blob = new Blob([raw], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `framelog-recovery-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+      const filename = `framelog-recovery-${new Date().toISOString().slice(0, 10)}.json`;
+      await exportJsonBackup(filename, raw);
     } catch {
-      // Ignore if download fails
+      // Ignore if export fails
     }
   };
 

@@ -23,6 +23,7 @@ import {
   fetchTvShowDetails,
   type ApiTvShowPayload,
 } from './utils/mediaApi.ts';
+import { exportJsonBackup } from './utils/backup.ts';
 import {
   formatReleaseLabel,
   loadLibraryState,
@@ -536,16 +537,19 @@ export default function App() {
     showToast(`Added "${item.title}" to Watchlist`);
   };
 
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(library, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `framelog-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+  const handleExportJson = async () => {
+    const filename = `framelog-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const content = JSON.stringify(library, null, 2);
+    const outcome = await exportJsonBackup(filename, content);
+    if (outcome === 'saved') {
+      showToast('Backup saved');
+    } else if (outcome === 'shared') {
+      showToast('Backup ready to save or share');
+    } else if (outcome === 'copied') {
+      showToast('Backup JSON copied to clipboard');
+    } else if (outcome === 'failed') {
+      showToast('Unable to export backup on this device');
+    }
   };
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -666,7 +670,7 @@ export default function App() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/json"
+              accept=".json,application/json,text/plain"
               onChange={handleImportJson}
               className="hidden"
             />
